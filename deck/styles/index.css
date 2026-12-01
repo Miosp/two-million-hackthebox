@@ -1,0 +1,132 @@
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/700.css';
+@import '@fontsource/jetbrains-mono/800.css';
+
+:root {
+  --bg: #0a0e0d;
+  --bg-2: #121917;
+  --grid: #1b2522;
+  --fg: #c8d3cc;
+  --dim: #5e6f67;
+  --green: #4ade80;
+  --green-deep: #1f8f4d;
+  --amber: #f0b429;
+  --red: #e5484d;
+  --cyan: #56c7d6;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.slidev-layout,
+.slidev-layout * {
+  font-family: var(--mono);
+}
+
+.slidev-layout {
+  background: var(--bg);
+  color: var(--fg);
+  padding: 0;
+  font-size: 30px;
+  line-height: 1.5;
+  min-height: 100%;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* faint scanline-free grid dot texture — a terminal's quiet grain */
+.slidev-layout::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--grid) 1px, transparent 1px);
+  background-size: 48px 48px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+h1, h2, h3 { font-weight: 800; letter-spacing: -0.01em; margin: 0; color: var(--fg); }
+
+.green { color: var(--green); }
+.amber { color: var(--amber); }
+.red   { color: var(--red); }
+.cyan  { color: var(--cyan); }
+.dim   { color: var(--dim); }
+
+/* ---- chrome: top-right locator ---- */
+.chrome {
+  position: absolute;
+  top: 40px;
+  right: 56px;
+  font-size: 21px;
+  color: var(--dim);
+  letter-spacing: 0.02em;
+  z-index: 20;
+}
+.chrome .host { color: var(--green); }
+
+/* ---- shell prompt sigil ---- */
+.prompt::before {
+  content: 'www-data@2million:~$ ';
+  color: var(--green);
+}
+
+/* ---- code / terminal blocks ---- */
+.slidev-layout pre,
+.term {
+  background: var(--bg-2) !important;
+  border: 1px solid var(--grid);
+  border-left: 3px solid var(--green);
+  border-radius: 4px;
+  padding: 20px 24px !important;
+  font-size: 25px;
+  line-height: 1.55;
+  overflow: visible;
+}
+.slidev-layout pre code { font-size: 25px; }
+
+.term-label {
+  font-size: 20px;
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+}
+
+/* result / verdict line */
+.result {
+  color: var(--green);
+  font-weight: 700;
+}
+.result::before { content: '→ '; color: var(--dim); }
+
+/* the exploited weakness callout */
+.hole {
+  border-left: 3px solid var(--amber);
+  background: rgba(240,180,41,0.06);
+  padding: 14px 20px;
+  color: var(--fg);
+}
+.hole b { color: var(--amber); }
+
+.ruled {
+  color: var(--dim);
+  font-size: 23px;
+}
+.ruled s { color: var(--red); text-decoration-color: var(--red); }
+
+/* pill tags */
+.tag {
+  display: inline-block;
+  border: 1px solid var(--grid);
+  border-radius: 3px;
+  padding: 2px 12px;
+  font-size: 20px;
+  color: var(--dim);
+}
+.tag.on { border-color: var(--green); color: var(--green); }
+
+/* tables */
+table { border-collapse: collapse; width: 100%; font-size: 24px; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--dim); text-transform: uppercase; font-size: 20px; letter-spacing: 0.1em; font-weight: 700; }
+
+/* reveal: default (final) visible; motion animates FROM hidden */

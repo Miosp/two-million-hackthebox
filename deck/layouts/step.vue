@@ -5,7 +5,6 @@ const { $frontmatter } = useSlideContext()
 const at = computed(() => Number($frontmatter?.at ?? 0))
 const step = computed(() => $frontmatter?.step ?? '')
 const title = computed(() => $frontmatter?.title ?? '')
-const tag = computed(() => $frontmatter?.tag ?? '')
 </script>
 
 <template>
@@ -17,7 +16,6 @@ const tag = computed(() => $frontmatter?.tag ?? '')
         <div class="step-no">{{ step }}</div>
         <div class="step-titles">
           <h2>{{ title }}</h2>
-          <div v-if="tag" class="step-tag dim">{{ tag }}</div>
         </div>
       </header>
       <div class="step-content">
@@ -41,7 +39,14 @@ const tag = computed(() => $frontmatter?.tag ?? '')
   flex-direction: column;
   padding: 72px 0 56px;
 }
-.step-head { display: flex; align-items: baseline; gap: 24px; margin-bottom: 28px; }
+.step-head {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  margin-bottom: 36px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--grid);
+}
 .step-no {
   font-size: 84px;
   font-weight: 800;
@@ -49,6 +54,5 @@ const tag = computed(() => $frontmatter?.tag ?? '')
   line-height: 0.9;
 }
 .step-titles h2 { font-size: 46px; }
-.step-tag { font-size: 22px; margin-top: 6px; letter-spacing: 0.04em; }
-.step-content { flex: 1; min-width: 0; }
+.step-content { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
 </style>

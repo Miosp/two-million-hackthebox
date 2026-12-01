@@ -2,10 +2,10 @@
 const props = defineProps<{ at: number }>()
 // climb order, bottom (anon) → top (root)
 const rungs = [
-  { k: 'anon',     u: 'uid=? (unauth)' },
-  { k: 'session',  u: 'demo (web)' },
+  { k: 'anon',     u: 'unauth' },
+  { k: 'session',  u: 'web user' },
   { k: 'web-admin',u: 'is_admin=1' },
-  { k: 'www-data', u: 'uid=33 shell' },
+  { k: 'www-data', u: 'uid=33' },
   { k: 'admin',    u: 'uid=1000' },
   { k: 'root',     u: 'uid=0' },
 ]
@@ -18,57 +18,39 @@ function state(i: number) {
 
 <template>
   <div class="rail">
-    <div class="rail-head">PRIV</div>
     <div
       v-for="(r, i) in rungs"
       :key="r.k"
       class="rung"
       :class="state(rungs.length - 1 - i)"
     >
-      <span class="bar" />
-      <span class="meta">
-        <span class="name">{{ rungs[rungs.length - 1 - i].k }}</span>
-        <span class="uid">{{ rungs[rungs.length - 1 - i].u }}</span>
-      </span>
+      <span class="name">{{ rungs[rungs.length - 1 - i].k }}</span>
+      <span class="uid">{{ rungs[rungs.length - 1 - i].u }}</span>
     </div>
   </div>
 </template>
 
 <style scoped>
 .rail {
+  font-family: var(--mono);
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  width: 290px;
+  gap: 22px;
+  width: 232px;
   height: 100%;
-  padding: 24px 0 24px 8px;
-  border-right: 1px solid var(--grid);
+  padding: 0 32px 0 4px;
+  margin-right: 20px;
+  justify-content: center;
+  border-right: 2px solid var(--grid);
 }
-.rail-head {
-  font-size: 20px;
-  letter-spacing: 0.3em;
-  color: var(--dim);
-  margin-bottom: 6px;
-}
-.rung { display: flex; align-items: center; gap: 14px; height: 54px; }
-.bar {
-  width: 10px;
-  height: 100%;
-  border-radius: 2px;
-  background: var(--grid);
-  flex: none;
-}
-.meta { display: flex; flex-direction: column; line-height: 1.15; }
-.name { font-size: 24px; font-weight: 700; }
-.uid { font-size: 20px; color: var(--dim); }
+.rung { display: flex; flex-direction: column; gap: 2px; line-height: 1.2; white-space: nowrap; }
+.name { font-size: 25px; color: var(--fg); }
+.uid { font-size: 20px; color: #8b948e; }
 
-.rung.future .name { color: var(--dim); }
-.rung.past .bar  { background: var(--green-deep); }
+.rung.future .name { color: #9aa39d; }
+.rung.future .uid  { color: #b4bbb6; }
 .rung.past .name { color: var(--fg); }
-.rung.cur  .bar  {
-  background: var(--green);
-  box-shadow: 0 0 16px rgba(74,222,128,0.6);
-}
-.rung.cur  .name { color: var(--green); }
-.rung.cur  .uid  { color: var(--green); }
+.rung.past .uid  { color: #8b948e; }
+.rung.cur .name { color: var(--green); font-weight: 700; }
+.rung.cur .uid  { color: var(--green-deep); }
 </style>

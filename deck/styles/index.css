@@ -1,29 +1,33 @@
 @import '@fontsource/jetbrains-mono/400.css';
 @import '@fontsource/jetbrains-mono/700.css';
 @import '@fontsource/jetbrains-mono/800.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-sans/700.css';
 
 :root {
-  --bg: #0a0e0d;
-  --bg-2: #121917;
-  --grid: #1b2522;
-  --fg: #c8d3cc;
-  --dim: #5e6f67;
-  --green: #4ade80;
-  --green-deep: #1f8f4d;
-  --amber: #f0b429;
-  --red: #e5484d;
-  --cyan: #56c7d6;
+  /* high-contrast light theme for projector, layered surfaces for depth */
+  --bg: #e7eae8;          /* desk / ground */
+  --surface: #ffffff;     /* content cards */
+  --bg-2: #f4f6f5;        /* terminal / diagram panels */
+  --grid: #c3ccc7;
+  --line: #d7ddd9;        /* softer hairline inside cards */
+  --fg: #12201b;
+  --dim: #4a5651;
+  --green: #0c7a37;
+  --green-deep: #0a5f2c;
+  --amber: #9c5600;
+  --red: #c21d23;
+  --cyan: #0e6b80;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
-}
-
-.slidev-layout,
-.slidev-layout * {
-  font-family: var(--mono);
+  --sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --shadow: 0 2px 12px rgba(16,40,28,0.07);
 }
 
 .slidev-layout {
   background: var(--bg);
   color: var(--fg);
+  font-family: var(--sans);
   padding: 0;
   font-size: 30px;
   line-height: 1.5;
@@ -32,16 +36,33 @@
   -webkit-font-smoothing: antialiased;
 }
 
-/* faint scanline-free grid dot texture — a terminal's quiet grain */
+/* monospace stays only for code, terminals, identifiers and the rail */
+.slidev-layout pre, .slidev-layout pre *,
+.term, .term *,
+code,
+.cmd-chip, .cmd-chip *,
+.chrome, .chrome *,
+.term-label,
+.step-no,
+.boot h1, .boot .banner,
+.result, .flags, .flags *,
+.prose .q, .prose .hole, .hole,
+.ports td.cyan {
+  font-family: var(--mono);
+}
+
+/* faint dot-grid texture on the ground so it is not a flat wash */
 .slidev-layout::before {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(var(--grid) 1px, transparent 1px);
-  background-size: 48px 48px;
-  opacity: 0.35;
   pointer-events: none;
+  background-image: radial-gradient(var(--grid) 1.2px, transparent 1.2px);
+  background-size: 38px 38px;
+  opacity: 0.4;
+  z-index: 0;
 }
+.slidev-layout > * { position: relative; z-index: 1; }
 
 h1, h2, h3 { font-weight: 800; letter-spacing: -0.01em; margin: 0; color: var(--fg); }
 
@@ -75,19 +96,29 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.01em; margin: 0; color: var(--
   background: var(--bg-2) !important;
   border: 1px solid var(--grid);
   border-left: 3px solid var(--green);
-  border-radius: 4px;
-  padding: 20px 24px !important;
-  font-size: 25px;
-  line-height: 1.55;
+  border-radius: 8px;
+  padding: 22px 28px !important;
+  font-size: 27px;
+  line-height: 1.6;
   overflow: visible;
+  box-shadow: var(--shadow);
 }
-.slidev-layout pre code { font-size: 25px; }
+.slidev-layout pre code { font-size: 27px; }
+/* inline code: dark chip, not the light default */
+.slidev-layout :not(pre) > code {
+  background: var(--bg-2);
+  border: 1px solid var(--grid);
+  border-radius: 3px;
+  padding: 1px 8px;
+  color: var(--amber);
+  font-size: 0.94em;
+}
+/* dim the trailing shell comments so real commands dominate */
+.slidev-layout pre .token.comment { color: var(--dim); opacity: 0.85; }
 
 .term-label {
-  font-size: 20px;
+  font-size: 22px;
   color: var(--dim);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
   margin-bottom: 8px;
 }
 
@@ -98,20 +129,138 @@ h1, h2, h3 { font-weight: 800; letter-spacing: -0.01em; margin: 0; color: var(--
 }
 .result::before { content: '→ '; color: var(--dim); }
 
-/* the exploited weakness callout */
+/* inline highlight for the exploited weakness — a tinted chip, not a block */
 .hole {
-  border-left: 3px solid var(--amber);
-  background: rgba(240,180,41,0.06);
-  padding: 14px 20px;
-  color: var(--fg);
+  color: var(--amber);
+  font-weight: 700;
+  background: rgba(156,86,0,0.11);
+  border-radius: 4px;
+  padding: 0.04em 0.34em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
-.hole b { color: var(--amber); }
+.hole b { color: var(--amber); font-weight: 700; }
 
 .ruled {
   color: var(--dim);
   font-size: 23px;
 }
 .ruled s { color: var(--red); text-decoration-color: var(--red); }
+
+/* ---- reasoning chain: the because→therefore spine of every step ---- */
+/* Each row is a logical move. The label carries the causal role so the
+   audience reads the decision, not the command: WIDZIMY → RUCH → WNIOSEK. */
+.rchain { display: flex; flex-direction: column; gap: 20px; margin: 4px 0; }
+.rnode { display: grid; grid-template-columns: 200px 1fr; gap: 26px; align-items: baseline; position: relative; }
+.rnode .lab {
+  font-size: 23px;
+  font-weight: 400;
+  text-align: right;
+  line-height: 1.3;
+  color: var(--dim);
+}
+.rnode .tx { font-size: 31px; line-height: 1.38; }
+.rnode .tx .q { color: var(--cyan); }      /* observed value / fact */
+.rnode .tx b  { color: inherit; font-weight: 700; }
+/* connective gutter line linking the rows into one chain */
+.rnode::before {
+  content: '';
+  position: absolute;
+  left: 200px;
+  top: 2.1em;
+  bottom: -24px;
+  width: 2px;
+  background: var(--grid);
+  transform: translateX(13px);
+}
+.rchain .rnode:last-child::before { display: none; }
+
+.rnode.obs   .tx b { color: var(--fg); }
+.rnode.dead  .tx  { color: var(--dim); font-size: 27px; }
+.rnode.dead  .tx s { text-decoration-color: var(--red); color: var(--red); }
+.rnode.move  .tx b { color: var(--amber); }
+.rnode.learn .tx { color: var(--fg); }
+.rnode.learn .tx b { color: var(--green); }
+
+.rchain.tight { gap: 13px; }
+.rchain.tight .rnode::before { bottom: -17px; }
+.mechbar { font-size: 24px; color: var(--dim); margin: 20px 0 8px; }
+.mechbar .amber { font-weight: 700; }
+
+/* minimal command evidence chip — the move, in one short literal */
+.cmd-chip {
+  display: inline-block;
+  background: var(--bg-2);
+  border: 1px solid var(--grid);
+  border-left: 2px solid var(--green);
+  border-radius: 3px;
+  padding: 4px 14px;
+  margin-top: 8px;
+  font-size: 25px;
+  color: var(--fg);
+}
+.cmd-chip .c { color: var(--green); }
+.cmd-chip .a { color: var(--amber); }
+
+/* ---- time oracle: baseline vs injected delay bars ---- */
+.oracle { display: flex; flex-direction: column; gap: 16px; margin: 6px 0; max-width: 980px; }
+.ev .oracle { margin: 0 0 24px; max-width: none; }
+.obar { display: grid; grid-template-columns: 340px 1fr; align-items: center; gap: 20px; }
+.obar .lbl { font-size: 24px; color: var(--dim); white-space: nowrap; }
+.obar .lbl code { color: var(--fg); }
+.obar .track { height: 40px; background: var(--bg-2); border: 1px solid var(--grid); border-radius: 4px; position: relative; }
+.obar .fill { position: absolute; inset: 0 auto 0 0; border-radius: 3px; display: flex; align-items: center; justify-content: flex-end; padding-right: 14px; font-size: 22px; font-weight: 700; }
+.obar.base .fill { width: 4%; background: var(--grid); }
+.obar.base .num { position: absolute; left: calc(4% + 14px); top: 50%; transform: translateY(-50%); font-size: 22px; color: var(--dim); }
+.obar.hit .fill { width: 100%; background: rgba(156,86,0,0.14); border: 1px solid var(--amber); color: var(--amber); }
+
+/* ---- content + evidence screenshot, side by side ---- */
+.split { display: flex; gap: 52px; align-items: center; }
+.split > .main { flex: 1; min-width: 0; }
+.split > .shot { width: 620px; flex: none; }
+.split .shot img { height: 500px; }   /* reserves space; object-fit:contain shows whole screen */
+.split > .shot-stack { width: 620px; flex: none; display: flex; flex-direction: column; gap: 22px; }
+.shot-stack .shot img { height: 260px; }
+/* sheet card for table/content slides (recon, ledger) */
+.sheet {
+  background: var(--surface);
+  border: 1px solid var(--grid);
+  border-left: 4px solid var(--green);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 40px 48px;
+}
+
+/* plain reasoning prose (no gutter labels) */
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  font-size: 31px;
+  line-height: 1.5;
+  max-width: 980px;
+  background: var(--surface);
+  border: 1px solid var(--grid);
+  border-left: 4px solid var(--green);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 30px 36px;
+}
+.prose p { margin: 0; }
+.prose.tight { gap: 14px; padding: 24px 30px; }
+.prose .q { color: var(--cyan); }
+.prose .hole { color: var(--amber); font-weight: 700; }
+.prose .got { color: var(--green); font-weight: 700; }
+.prose s { color: var(--red); text-decoration-color: var(--red); }
+.prose .cmd-chip { margin-top: 4px; }
+
+/* terminal / code evidence panel in the right column */
+.split > .ev { width: 720px; flex: none; }
+.ev .term { font-size: 21px; line-height: 1.5; margin: 0; white-space: pre; overflow: hidden; }
+.ev .term .c { color: var(--green); }
+.ev .term.packed { color: var(--dim); font-size: 20px; opacity: 0.85; }
+.ev .cap { font-size: 20px; color: var(--dim); margin: 12px 0 18px; text-align: center; }
+.ev .cap:last-child { margin-bottom: 0; }
 
 /* pill tags */
 .tag {

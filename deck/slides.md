@@ -13,7 +13,7 @@ layout: default
   <div class="chrome"><span class="host">2million.htb</span> &nbsp;·&nbsp; HackTheBox</div>
   <div class="boot-col">
     <h1>2million<span class="dim">.htb</span></h1>
-    <p class="sub">Jan Ludwina, Jakub Moszyński</p>
+    <p class="sub">Jan Ludwina, Jakub Moszyński, &lt;wakat&gt;, &lt;wakat&gt;</p>
     <pre class="banner">Nmap scan report for 2million.htb (10.129.229.66)
 22/tcp open  ssh   OpenSSH 8.9p1 (Ubuntu)
 80/tcp open  http  nginx</pre>
@@ -146,9 +146,9 @@ title: "Zaproszenie: który plik"
 <div class="split">
 <div class="main">
 <div class="prose">
-  <p><span class="q">/invite</span> chce kodu zaproszenia, którego nie mamy.</p>
-  <p>Skan treści wyławia pliki JS. Jeden jest własny i mały, to <span class="q">inviteapi.min.js</span>. Reszta to biblioteki.</p>
-  <p>Narzędzia czytają biblioteki, ale ten plik jest spakowany. Bierzemy go na warsztat ręcznie.</p>
+  <p><span class="q">/invite</span> chce kodu zaproszenia, którego nie ma.</p>
+  <p>Skan treści odkrywa pliki JS. Jeden jest inny - <span class="q">inviteapi.min.js</span>. Reszta to duże biblioteki.</p>
+  <p>Odczytujemy go ręcznie.</p>
 </div>
 </div>
 
@@ -182,9 +182,9 @@ title: "Zaproszenie: rozszyfrowanie pliku"
 <div class="split">
 <div class="main">
 <div class="prose">
-  <p>Jedna linia <span class="q">eval(p,a,c,k,e,d)</span> z listą tokenów na końcu to podpis <b>packera Dean Edwards</b>.</p>
-  <p>Sam się rozwija. Zamiast go uruchomić, podmieniamy <code>eval</code> na <code>console.log</code>, a on wypisuje swoje źródło.</p>
-  <p>Zostają dwie funkcje, a w nich dwa endpointy.</p>
+  <p>Jedna linia <span class="q">eval(p,a,c,k,e,d)</span> z listą tokenów na końcu to mechanizm znanego <b>packera-minifiera Deana Edwardsa</b>.</p>
+  <p>Żeby zobaczyć co jest w środku, podmieniamy <code>eval</code> na <code>console.log</code>.</p>
+  <p>Są tam dwie funkcje, a w nich dwa endpointy.</p>
 </div>
 </div>
 
@@ -220,7 +220,7 @@ title: "Zaproszenie: podpowiedź serwera"
 <div class="split">
 <div class="main">
 <div class="prose">
-  <p>Czego wysłać mówi sama funkcja: <span class="q">makeInviteCode()</span> to goły POST, bez parametrów.</p>
+  <p><span class="q">makeInviteCode()</span> to zwykły POST, bez parametrów.</p>
   <p>Serwer odsyła zaszyfrowaną podpowiedź i sam zdradza szyfr, <span class="hole">ROT13</span>. Po odkodowaniu wskazuje kolejny endpoint, <span class="q">/invite/generate</span>.</p>
 </div>
 </div>
@@ -259,8 +259,8 @@ title: "Zaproszenie: kod i konto"
 <div class="split">
 <div class="main">
 <div class="prose">
-  <p><span class="q">generate</span> daje kod w base64. Jest jednorazowy, więc bierzemy go tuż przed rejestracją.</p>
-  <p>register, potem login, i mamy <span class="got">sesję</span>. Wciąż zwykły user, reszta API nadal za 401.</p>
+  <p><span class="q">generate</span> zwraca jednorazowy kod w base64.</p>
+  <p>register, potem login, i mamy <span class="got">sesję</span> użytkownika.</p>
 </div>
 </div>
 
@@ -292,8 +292,8 @@ title: "Eskalacja: mapa tras"
 <div class="split">
 <div class="main">
 <div class="prose">
-  <p>Po zalogowaniu pukamy w korzeń API. Anonowi dawał 401, ale z sesją <span class="q">GET /api/v1</span> wysypuje cały spis tras.</p>
-  <p>Są w nim też trasy admina, w tym <span class="hole">settings/update</span>. A sami jesteśmy wciąż <code>is_admin: 0</code>.</p>
+  <p>Po zalogowaniu requestujemy URLe z API. Bez credentiali sporo zwracało 401, ale z sesją <span class="q">GET /api/v1</span> wysypuje cały spis treści API.</p>
+  <p>Są w nim też ścieżki admina, w tym <span class="hole">settings/update</span>. Ale sami jesteśmy wciąż <code>is_admin: 0</code>.</p>
 </div>
 </div>
 
@@ -331,8 +331,8 @@ title: "Eskalacja: nie chroniony update"
 <div class="split">
 <div class="main">
 <div class="prose">
-  <p>Okazuje się, że <span class="q">settings/update</span> nikogo nie sprawdza. Wpisujemy sobie <span class="hole">is_admin: 1</span>.</p>
-  <p><span class="q">admin/auth</span> przeskakuje na true, więc jesteśmy <span class="got">web-adminem</span>. Otwiera się <span class="q">admin/vpn/generate</span>, które sięga do systemu.</p>
+  <p>Okazuje się, że <span class="q">settings/update</span> nic nie sprawdza. Wpisujemy sobie <span class="hole">is_admin: 1</span>.</p>
+  <p><span class="q">admin/auth</span> zwraca true, więc jesteśmy <span class="got">web-adminem</span>. Otwiera się droga do <span class="q">admin/vpn/generate</span>, które sięga do systemu.</p>
 </div>
 </div>
 
@@ -365,8 +365,8 @@ title: "RCE: punkt wejścia"
 <div class="main">
 <div class="prose">
   <p>Admin ma tylko jedną trasę z wejściem, <span class="q">admin/vpn/generate</span>, czyli „VPN dla wskazanego użytkownika".</p>
-  <p>Jej bliźniak <span class="q">user/vpn/generate</span> zdradza mechanizm: <b>username ląduje w Subject certyfikatu</b>. Backend buduje cert z tej nazwy.</p>
-  <p>Zmyślona nazwa przechodzi żywcem do certu, bo nic jej nie sprawdza.</p>
+  <p>Wersja użytkownika -  <span class="q">user/vpn/generate</span> zdradza mechanizm: <b>username ląduje w Subject certyfikatu</b>. Backend buduje cert z tej nazwy.</p>
+  <p>Zmyślona nazwa przechodzi 1:1 do certu.</p>
 </div>
 </div>
 
@@ -398,8 +398,8 @@ title: "RCE: dowód i powłoka"
 <div class="split">
 <div class="main">
 <div class="prose">
-  <p>Zanim payload, najpierw dowód. Dokładamy <code>;sleep 8</code> i odpowiedź faktycznie się spóźnia, więc polecenia się wykonują.</p>
-  <p><code>$()</code> wrzuca wynik komendy w cert, więc tędy czytamy wyjście. CN zdradza, kim jesteśmy.</p>
+  <p>Dokładamy <code>;sleep 8</code> i odpowiedź faktycznie się spóźnia, więc polecenia się wykonują.</p>
+  <p><code>$()</code> wrzuca wynik komendy w cert, więc tam czytamy co i jak w systemie.</p>
   <p>Na koniec reverse shell i mamy pełną powłokę <span class="got">www-data</span>.</p>
 </div>
 </div>
@@ -436,7 +436,7 @@ title: "user.txt: reużycie hasła"
   <p>Flaga leży u admina, a www-data jej nie przeczyta. Trzeba zostać adminem.</p>
   <p>W webroocie leży <b>.env</b>, czytelny dla wszystkich, z hasłem do bazy.
     <span class="cmd-chip">/var/www/html/.env &nbsp;→&nbsp; <span class="a">DB_PASSWORD</span></span></p>
-  <p>To samo hasło otwiera konto admina. Klasyczne reużycie: baza = system.
+  <p>To samo hasło otwiera konto admina.
     <span class="cmd-chip">echo &lt;hasło&gt; | <span class="c">su - admin</span></span></p>
 </div>
 
